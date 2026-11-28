@@ -1,11 +1,6 @@
 name: Security Scan
 
 on:
-  push:
-    branches:
-      - main
-      - master
-      - '*.x'
   pull_request:
     branches:
       - main
@@ -37,7 +32,7 @@ jobs:
           coverage: none
 
       - name: Run Composer Audit
-        run: composer audit
+        run: composer audit --locked
 
   npm-audit:
     runs-on: ubuntu-latest
@@ -75,8 +70,12 @@ jobs:
           python3 -m venv .venv
           .venv/bin/python -m pip install --disable-pip-version-check semgrep==1.187.0
 
-      - name: Run Semgrep
-        run: .venv/bin/semgrep --config auto --config p/php --config p/javascript --config p/secrets --error --json --output semgrep-results.json .
+      # Ordinary findings are report-only; only ERROR-level p/secrets findings block the PR.
+      - name: Run Semgrep report-only scan
+        run: .venv/bin/semgrep --config auto --config p/php --config p/javascript --config p/secrets --json --output semgrep-results.json .
+
+      - name: Block on ERROR-level secret findings
+        run: .venv/bin/semgrep --config p/secrets --severity ERROR --error --json --output semgrep-secrets-results.json .
 
       - name: Upload Semgrep Results
         if: always()

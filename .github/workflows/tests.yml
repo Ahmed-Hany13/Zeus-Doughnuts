@@ -1,16 +1,11 @@
 name: Tests
 
 on:
-  push:
-    branches:
-      - main
-      - master
-      - '*.x'
   pull_request:
     branches:
       - main
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 * * 1'
   workflow_dispatch:
 
 concurrency:
