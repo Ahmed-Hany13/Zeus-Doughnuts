@@ -3,9 +3,19 @@ name: Security Scan
 on:
   push:
     branches:
+      - main
       - master
       - '*.x'
   pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -13,6 +23,7 @@ permissions:
 jobs:
   composer-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: Composer Audit
 
     steps:
@@ -25,19 +36,24 @@ jobs:
           php-version: '8.4'
           coverage: none
 
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
       - name: Run Composer Audit
         run: composer audit
 
   npm-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: npm Audit
 
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install npm dependencies
         run: npm ci
@@ -47,17 +63,20 @@ jobs:
 
   semgrep:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     name: Semgrep SAST
 
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - name: Install Semgrep
-        run: pip install semgrep
+      - name: Install pinned Semgrep
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check semgrep==1.187.0
 
       - name: Run Semgrep
-        run: semgrep --config auto --config p/php --config p/javascript --config p/secrets --error --json --output semgrep-results.json .
+        run: .venv/bin/semgrep --config auto --config p/php --config p/javascript --config p/secrets --error --json --output semgrep-results.json .
 
       - name: Upload Semgrep Results
         if: always()
@@ -65,3 +84,4 @@ jobs:
         with:
           name: semgrep-results
           path: semgrep-results.json
+          if-no-files-found: warn
