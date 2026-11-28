@@ -19,6 +19,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+PROJECT_SUMMARY.md
 Homestead.json
 Homestead.yaml
 Thumbs.db
