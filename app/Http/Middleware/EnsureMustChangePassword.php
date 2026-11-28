@@ -27,6 +27,7 @@ class EnsureMustChangePassword
                 'verification.notice',
                 'verification.verify',
                 'verification.send',
+                'verification.status',
             ];
 
             if (! in_array($request->route()?->getName(), $allowed, true)) {

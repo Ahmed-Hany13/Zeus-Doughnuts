@@ -144,6 +144,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return route('client.dashboard');
     }
 
+    public function postVerificationUrl(): string
+    {
+        if ($this->isClient()) {
+            return route('home', absolute: false);
+        }
+
+        if ($this->must_change_password) {
+            return route('staff.force-change-password', absolute: false);
+        }
+
+        return parse_url($this->panelUrl(), PHP_URL_PATH) ?: '/';
+    }
+
     public function isActive(): bool
     {
         return (bool) $this->is_active;

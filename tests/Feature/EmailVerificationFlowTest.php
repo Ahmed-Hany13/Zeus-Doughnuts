@@ -71,37 +71,39 @@ test('signed verification link verifies the right user and rejects wrong user, e
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
 
     // Valid link verifies the right user
-    $this->actingAs($user)->get($validUrl)->assertRedirect();
+    $this->actingAs($user)->get($validUrl)->assertOk()->assertSee('Email verified');
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
-test('unverified client can browse cart and profile but cannot place an order while verified client can', function () {
+test('unverified client is redirected to verification notice across site while verified client can place an order', function () {
     $donut = createTestDonut();
     $unverified = User::factory()->unverified()->create(['role' => 'client']);
 
-    // Can browse menu, cart, checkout page (with banner), and profile
-    $this->actingAs($unverified)->get('/')->assertOk();
-    $this->actingAs($unverified)->get('/profile')->assertOk();
+    // Redirected to verification.notice from storefront, profile, cart, and checkout
+    $this->actingAs($unverified)->get('/')->assertRedirect(route('verification.notice'));
+    $this->actingAs($unverified)->get('/profile')->assertRedirect(route('verification.notice'));
     $this->actingAs($unverified)->post(route('cart.add'), [
         'product_id' => $donut->id,
         'quantity' => 1,
-    ])->assertRedirect();
-
-    $this->actingAs($unverified)->get('/checkout')
-        ->assertOk()
-        ->assertSee('Please verify your email address before placing an order');
+    ])->assertRedirect(route('verification.notice'));
+    $this->actingAs($unverified)->get('/checkout')->assertRedirect(route('verification.notice'));
 
     // Cannot place order while unverified
     $this->actingAs($unverified)->post(route('checkout.store'), [
         'customer_name' => $unverified->name,
         'customer_phone' => '+20 100 111 2222',
         'fulfillment_type' => 'pickup',
-    ])->assertRedirect()->assertSessionHas('error');
+    ])->assertRedirect(route('verification.notice'));
 
     expect(Order::count())->toBe(0);
 
-    // Once verified, can place order
+    // Once verified, can add to cart and place order
     $unverified->markEmailAsVerified();
+
+    $this->actingAs($unverified->fresh())->post(route('cart.add'), [
+        'product_id' => $donut->id,
+        'quantity' => 1,
+    ])->assertRedirect();
 
     $this->actingAs($unverified->fresh())->post(route('checkout.store'), [
         'customer_name' => $unverified->name,

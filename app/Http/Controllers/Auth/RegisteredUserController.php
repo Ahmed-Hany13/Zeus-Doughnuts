@@ -67,6 +67,6 @@ class RegisteredUserController extends Controller
 
         $this->sanitizeIntendedUrl($request);
 
-        return redirect()->intended(route('dashboard', absolute: false))->with('success', 'Welcome! Your account has been created successfully.');
+        return redirect()->route('verification.notice');
     }
 }

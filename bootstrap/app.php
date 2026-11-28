@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureEmailIsVerifiedGlobally;
 use App\Http\Middleware\EnsureMustChangePassword;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RoleMiddleware;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsureUserIsActive::class,
             EnsureMustChangePassword::class,
+            EnsureEmailIsVerifiedGlobally::class,
         ]);
         $middleware->alias([
             'role' => RoleMiddleware::class,

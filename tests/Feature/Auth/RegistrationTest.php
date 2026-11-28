@@ -28,7 +28,7 @@ test('new users can register with role client and phone saved', function () {
         ->and($user->role)->toBe('client')
         ->and($user->phone)->toBe('+1 (555) 366-8877');
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('registered user always gets role client on the server', function () {
@@ -112,7 +112,7 @@ test('registering from cart redirects back there', function () {
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect('/cart');
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('registering from checkout redirects back there', function () {
@@ -127,7 +127,7 @@ test('registering from checkout redirects back there', function () {
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect('/checkout');
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('registering with no previous page falls back to dashboard', function () {
@@ -139,7 +139,7 @@ test('registering with no previous page falls back to dashboard', function () {
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('external redirect url is ignored and falls back to dashboard', function () {
@@ -153,7 +153,7 @@ test('external redirect url is ignored and falls back to dashboard', function ()
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('redirecting back never goes to login or register', function () {
@@ -167,7 +167,7 @@ test('redirecting back never goes to login or register', function () {
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('guest cart items are present in the user cart after registration', function () {
@@ -195,7 +195,7 @@ test('guest cart items are present in the user cart after registration', functio
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect('/cart');
+    $response->assertRedirect(route('verification.notice', absolute: false));
 
     $user = User::where('email', 'shopper@gmail.com')->first();
     $cartService = app(CartService::class);
@@ -245,7 +245,7 @@ test('applied coupon in the session survives registration and merges correctly',
         'password_confirmation' => 'Password1!',
     ]);
 
-    $response->assertRedirect('/cart');
+    $response->assertRedirect(route('verification.notice', absolute: false));
 
     expect(session('applied_coupon_id'))->toBe($coupon->id);
 

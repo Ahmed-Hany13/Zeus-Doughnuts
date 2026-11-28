@@ -3,7 +3,7 @@
         Verify Email — Zeus Doughnuts
     @endslot
 
-    <section class="px-4 sm:px-8 lg:px-14 py-12 md:py-20">
+    <section class="px-4 sm:px-8 lg:px-14 py-12 md:py-20" x-data="emailVerificationPoller('{{ route('verification.status', [], false) }}')">
         <div class="max-w-md mx-auto">
 
             <div class="text-center mb-8">
@@ -13,8 +13,8 @@
                 <h1 class="text-2xl sm:text-3xl font-display font-black text-zeus-chocolate uppercase tracking-tight">
                     Verify Your Email
                 </h1>
-                <p class="text-sm text-gray-500 font-medium mt-2 max-w-sm mx-auto">
-                    {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you?') }}
+                <p class="text-sm text-gray-500 font-medium mt-2 max-w-sm mx-auto break-words">
+                    We sent a verification link to <span class="font-bold text-zeus-chocolate break-all">{{ auth()->user()->email }}</span>.
                 </p>
             </div>
 
@@ -35,11 +35,20 @@
                     </div>
                 @endif
 
+                <div x-show="!timedOut" class="mb-5 bg-zeus-cream-surface border border-amber-200/70 text-zeus-chocolate text-sm font-semibold px-4 py-3 rounded-2xl flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-zeus-orange animate-pulse shrink-0"></span>
+                    <span>{{ __('Waiting for you to verify...') }}</span>
+                </div>
+
+                <div x-cloak x-show="timedOut" class="mb-5 bg-zeus-yellow-light border border-zeus-yellow/40 text-zeus-chocolate text-sm font-semibold px-4 py-3 rounded-2xl">
+                    {{ __('Still waiting? Resend the email') }}
+                </div>
+
                 <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <form method="POST" action="{{ route('verification.send') }}">
+                    <form method="POST" action="{{ route('verification.send') }}" class="w-full sm:w-auto">
                         @csrf
                         <button type="submit"
-                                class="py-3 px-6 bg-zeus-orange hover:bg-zeus-orange-hover text-white font-black text-sm uppercase tracking-wider rounded-2xl shadow-md hover:shadow-lg transition-all transform active:scale-[0.98]">
+                                class="w-full sm:w-auto py-3 px-6 bg-zeus-orange hover:bg-zeus-orange-hover text-white font-black text-sm uppercase tracking-wider rounded-2xl shadow-md hover:shadow-lg transition-all transform active:scale-[0.98]">
                             {{ __('Resend Verification Email') }}
                         </button>
                     </form>
@@ -47,7 +56,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="text-sm font-bold text-zeus-pink hover:text-zeus-pink-hover underline underline-offset-2 transition-colors">
-                            {{ __('Log Out') }}
+                            {{ __('Log out / use a different email') }}
                         </button>
                     </form>
                 </div>

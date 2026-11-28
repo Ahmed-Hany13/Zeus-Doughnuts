@@ -253,7 +253,7 @@ test('staff verification link uses configurable 48-hour expiry', function () {
 
     // Travel 24 hours forward (client link would be expired, staff link is still valid)
     $this->travel(24)->hours();
-    $this->actingAs($cashier)->get($url)->assertRedirect();
+    $this->actingAs($cashier)->get($url)->assertOk()->assertSee('Email verified');
     expect($cashier->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
