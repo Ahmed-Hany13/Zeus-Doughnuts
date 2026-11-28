@@ -4,12 +4,13 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\NewOrderPlaced;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // Helpers
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 function createAdmin(array $attrs = []): User
 {
@@ -45,20 +46,24 @@ function checkoutData(array $overrides = []): array
     ], $overrides);
 }
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 1. Notification dispatch tests
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
-test('placing an order sends NewOrderPlaced to every admin user', function () {
+test('placing an order sends NewOrderPlaced once to active verified admins and cashiers only', function () {
     Notification::fake();
 
     $admin1 = createAdmin(['name' => 'Admin One']);
     $admin2 = createAdmin(['name' => 'Admin Two']);
+    $cashier = User::factory()->cashier()->create();
+    $unverifiedAdmin = User::factory()->admin()->unverified()->create();
+    $inactiveCashier = User::factory()->cashier()->inactive()->create();
+    $client = createClient();
     $product = Product::factory()->create(['stock' => 50, 'is_active' => true, 'price' => 40]);
 
     addProductToCart($product);
 
-    $this->post(route('checkout.store'), checkoutData());
+    $response = $this->post(route('checkout.store'), checkoutData());
 
     $order = Order::latest()->first();
     expect($order)->not->toBeNull();
@@ -68,6 +73,14 @@ test('placing an order sends NewOrderPlaced to every admin user', function () {
     });
     Notification::assertSentToTimes($admin1, NewOrderPlaced::class, 1);
     Notification::assertSentToTimes($admin2, NewOrderPlaced::class, 1);
+    Notification::assertSentToTimes($cashier, NewOrderPlaced::class, 1);
+    Notification::assertNotSentTo($unverifiedAdmin, NewOrderPlaced::class);
+    Notification::assertNotSentTo($inactiveCashier, NewOrderPlaced::class);
+    Notification::assertNotSentTo($client, NewOrderPlaced::class);
+    Notification::assertNotSentTo(new AnonymousNotifiable, NewOrderPlaced::class);
+    Notification::assertCount(3);
+
+    $response->assertRedirect(route('orders.show', $order->order_number));
 });
 
 test('placing an order does not send NewOrderPlaced to client users', function () {
@@ -85,28 +98,40 @@ test('placing an order does not send NewOrderPlaced to client users', function (
     Notification::assertNotSentTo($client, NewOrderPlaced::class);
 });
 
-test('placing an order sends a mail notification to the configured address even without admins', function () {
+test('placing an order never sends NewOrderPlaced on demand', function () {
     Notification::fake();
-    config(['mail.order_notification_address' => 'orders@example.com']);
+
+    createAdmin();
+    $product = Product::factory()->create(['stock' => 50, 'is_active' => true, 'price' => 40]);
+    addProductToCart($product);
+
+    $this->post(route('checkout.store'), checkoutData())
+        ->assertRedirect();
+
+    Notification::assertNotSentTo(new AnonymousNotifiable, NewOrderPlaced::class);
+});
+
+test('checkout succeeds without eligible staff and logs a generic warning without sending notifications', function () {
+    Notification::fake();
+    Log::shouldReceive('warning')
+        ->once()
+        ->with('No notifiable staff found for new order.');
 
     $product = Product::factory()->create(['stock' => 50, 'is_active' => true, 'price' => 40]);
     addProductToCart($product);
 
-    $this->post(route('checkout.store'), checkoutData());
+    $response = $this->post(route('checkout.store'), checkoutData());
 
-    $order = Order::latest()->first();
+    $order = Order::latest()->firstOrFail();
 
-    Notification::assertSentOnDemand(NewOrderPlaced::class, function ($notification, $channels, $notifiable) use ($order) {
-        return $notification->order->id === $order->id
-            && $channels === ['mail']
-            && $notifiable->routeNotificationFor('mail') === 'orders@example.com';
-    });
-    Notification::assertSentOnDemandTimes(NewOrderPlaced::class, 1);
+    $response->assertRedirect(route('orders.show', $order->order_number));
+    Notification::assertNothingSent();
+    Notification::assertNotSentTo(new AnonymousNotifiable, NewOrderPlaced::class);
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 2. No notification on failed checkout
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('no notification is sent when cart is empty', function () {
     Notification::fake();
@@ -151,9 +176,9 @@ test('no notification is sent when validation fails', function () {
     Notification::assertNothingSent();
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 3. Mail content checks
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('the mail notification contains the order number and formatted total', function () {
     $order = Order::factory()->create([
@@ -174,15 +199,15 @@ test('the mail notification contains the order number and formatted total', func
         ->and($html)->toContain(format_currency(240.00));
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 4. Notification failure does not break checkout
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('a notification exception does not break checkout', function () {
     // We'll use a real notification but force the listener to throw
     Notification::fake();
     Notification::shouldReceive('send')
-        ->andThrow(new \RuntimeException('SMTP server exploded'));
+        ->andThrow(new RuntimeException('SMTP server exploded'));
 
     Log::shouldReceive('error')->once();
 
@@ -199,9 +224,9 @@ test('a notification exception does not break checkout', function () {
     $response->assertRedirect(route('orders.show', $order->order_number));
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 5. Bell notification endpoint tests
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('admin can view their notifications via the bell endpoint', function () {
     $admin = createAdmin();
@@ -298,9 +323,9 @@ test('mark all as read works', function () {
     expect($admin->unreadNotifications()->count())->toBe(0);
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 6. Access control for bell endpoints
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('client users cannot access admin notification endpoints', function () {
     $client = createClient();
@@ -322,9 +347,9 @@ test('guests are redirected when accessing admin notification endpoints', functi
         ->assertRedirect(route('login'));
 });
 
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 // 7. Database payload shape
-// ──────────────────────────────────────────────────────────
+// ----------------------------------------------------------
 
 test('database notification payload contains all required fields', function () {
     $admin = createAdmin();

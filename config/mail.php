@@ -115,6 +115,4 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
-    'order_notification_address' => env('MAIL_ORDER_NOTIFICATION_ADDRESS'),
-
 ];
