@@ -1,0 +1,9 @@
+<svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Craggy Fritter Shape -->
+    <ellipse cx="140" cy="155" rx="102" ry="88" fill="#000000" opacity="0.14" filter="blur(10px)" />
+    <path d="M 60 130 C 50 90, 90 55, 130 50 C 170 45, 215 70, 225 110 C 235 150, 220 200, 180 220 C 140 240, 85 225, 65 190 C 45 155, 70 140, 60 130 Z"
+          fill="#944B18" stroke="#5E2C09" stroke-width="3" />
+    <!-- Glaze veins -->
+    <path d="M 85 105 C 120 90, 165 100, 195 130 C 205 140, 195 170, 160 185 C 125 200, 95 170, 85 140 Z"
+          fill="#FAF0DD" opacity="0.65" filter="blur(2px)" />
+</svg>

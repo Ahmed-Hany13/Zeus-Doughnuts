@@ -1,0 +1,25 @@
+<svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="filledDough" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#EDB072" />
+            <stop offset="100%" stop-color="#C77833" />
+        </radialGradient>
+        <radialGradient id="ganacheGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#D9587B" />
+            <stop offset="45%" stop-color="#C0395D" />
+            <stop offset="100%" stop-color="#8C1C3A" />
+        </radialGradient>
+    </defs>
+    <!-- Base Shadow -->
+    <ellipse cx="140" cy="158" rx="104" ry="92" fill="#000000" opacity="0.14" filter="blur(10px)" />
+    <!-- Plump Filled Doughnut Body -->
+    <circle cx="140" cy="140" r="105" fill="url(#filledDough)" stroke="#B36522" stroke-width="3" />
+    <!-- Cream Filling Side Peek -->
+    <ellipse cx="232" cy="145" rx="14" ry="10" fill="#FFF8E7" stroke="#E6BE8A" stroke-width="2" />
+    <!-- Deep Ganache Crown -->
+    <circle cx="140" cy="136" r="92" fill="url(#ganacheGrad)" />
+    <!-- Glossy Specular Light -->
+    <ellipse cx="115" cy="95" rx="35" ry="18" fill="#FFFFFF" opacity="0.35" transform="rotate(-25 115 95)" />
+    <ellipse cx="165" cy="85" rx="16" ry="8" fill="#FFFFFF" opacity="0.25" transform="rotate(15 165 85)" />
+    <circle cx="140" cy="140" r="85" fill="#FFFFFF" opacity="0.25" filter="blur(8px)" />
+</svg>

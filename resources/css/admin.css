@@ -1,0 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    [x-cloak] {
+        display: none !important;
+    }
+
+    body.admin-body {
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        background-color: #f6f8fb;
+        color: #1e293b;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
+
+/* Tabler-style custom utilities for crisp admin UI */
+@layer components {
+    .admin-card {
+        @apply bg-white border border-slate-200 rounded-xl shadow-[0_1px_3px_0_rgba(0,0,0,0.05)];
+    }
+
+    .admin-card-header {
+        @apply px-5 py-4 border-b border-slate-100 flex items-center justify-between;
+    }
+
+    .admin-card-title {
+        @apply text-base font-semibold text-slate-800 tracking-tight;
+    }
+
+    .admin-card-body {
+        @apply p-5;
+    }
+
+    .admin-table {
+        @apply min-w-full divide-y divide-slate-200 text-left text-sm text-slate-700;
+    }
+
+    .admin-table th {
+        @apply px-4 py-3 bg-slate-50/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none;
+    }
+
+    .admin-table td {
+        @apply px-4 py-3.5 whitespace-nowrap align-middle border-b border-slate-100;
+    }
+
+    .admin-table tbody tr {
+        @apply hover:bg-slate-50/60 transition-colors;
+    }
+
+    .admin-badge {
+        @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium;
+    }
+
+    .admin-input {
+        @apply block w-full rounded-lg border-slate-300 text-slate-800 text-sm shadow-sm focus:border-rose-500 focus:ring-rose-500 transition-colors;
+    }
+
+    .admin-label {
+        @apply block text-xs font-semibold text-slate-700 mb-1.5;
+    }
+
+    .admin-btn {
+        @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-semibold rounded-lg shadow-sm transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+    }
+
+    .admin-btn-primary {
+        @apply admin-btn bg-rose-600 text-white hover:bg-rose-700 focus-visible:outline-rose-600 shadow-rose-600/10;
+    }
+
+    .admin-btn-secondary {
+        @apply admin-btn bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 focus-visible:outline-slate-500;
+    }
+
+    .admin-btn-danger {
+        @apply admin-btn bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600;
+    }
+
+    .admin-btn-success {
+        @apply admin-btn bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-emerald-600;
+    }
+}

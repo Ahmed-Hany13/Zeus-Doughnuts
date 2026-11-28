@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html,
+    body {
+        background-color: #FDFBF7;
+    }
+
+    body {
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        color: #2A170F;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+}
+
+/* Zeus Sprinkles Texture */
+.zeus-sprinkles-bg {
+    background-color: #C0395D;
+    background-image: 
+        radial-gradient(#F4B831 15%, transparent 16%),
+        radial-gradient(#5E9E63 15%, transparent 16%),
+        radial-gradient(#FFFDF5 15%, transparent 16%),
+        radial-gradient(#E18441 15%, transparent 16%);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px, 10px 30px, 30px 10px;
+}
+
+.zeus-sprinkles-light {
+    background-image: 
+        radial-gradient(rgba(192, 57, 93, 0.15) 15%, transparent 16%),
+        radial-gradient(rgba(225, 132, 65, 0.15) 15%, transparent 16%),
+        radial-gradient(rgba(94, 158, 99, 0.15) 15%, transparent 16%),
+        radial-gradient(rgba(244, 184, 49, 0.15) 15%, transparent 16%);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px, 9px 27px, 27px 9px;
+}
+
+.product-photo-stage {
+    background:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 239, 0.92) 42%, rgba(240, 218, 196, 0.9) 100%);
+}
+
+.product-photo {
+    mix-blend-mode: multiply;
+    object-position: center 56%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #FAF5DC;
+}
+::-webkit-scrollbar-thumb {
+    background: #E18441;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #C0395D;
+}
+
+/* Pulse animation for hot badges */
+@keyframes zeus-pulse-subtle {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+.animate-zeus-pulse {
+    animation: zeus-pulse-subtle 2.5s infinite ease-in-out;
+}

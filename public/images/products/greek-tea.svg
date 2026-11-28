@@ -1,0 +1,22 @@
+<svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Cup Shadow -->
+    <ellipse cx="140" cy="245" rx="60" ry="14" fill="#000000" opacity="0.12" filter="blur(8px)" />
+    <!-- Cup Body -->
+    <path d="M 85 85 L 100 235 C 101 242, 108 248, 116 248 L 164 248 C 172 248, 179 242, 180 235 L 195 85 Z"
+          fill="#FAF6EB" stroke="#2A170F" stroke-width="3" />
+    <!-- Liquid / Flavor Fill -->
+    <path d="M 90 120 L 102 232 C 103 236, 107 240, 112 240 L 168 240 C 173 240, 177 236, 178 232 L 190 120 Z"
+          fill="#C8974A" opacity="0.85" />
+    <!-- Ice cubes / Froth -->
+    <rect x="110" y="130" width="22" height="22" rx="4" fill="#FFFFFF" opacity="0.35" transform="rotate(15 110 130)" />
+    <rect x="145" y="145" width="24" height="24" rx="4" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 145 145)" />
+    <!-- Cup Lid -->
+    <path d="M 80 85 C 80 78, 86 72, 94 72 L 186 72 C 194 72, 200 78, 200 85 L 80 85 Z"
+          fill="#E8C57A" stroke="#2A170F" stroke-width="3" />
+    <rect x="75" y="85" width="130" height="8" rx="3" fill="#E8C57A" stroke="#2A170F" stroke-width="2" />
+    <!-- Straw -->
+    <path d="M 155 72 L 175 25" stroke="#F4B831" stroke-width="8" stroke-linecap="round" />
+    <!-- Zeus Emblem Badge on Cup -->
+    <circle cx="140" cy="175" r="24" fill="#C0395D" stroke="#FAF6EB" stroke-width="2" />
+    <text x="140" y="180" font-family="Fredoka, sans-serif" font-size="10" font-weight="bold" fill="#FFFDF5" text-anchor="middle">ZEUS</text>
+</svg>

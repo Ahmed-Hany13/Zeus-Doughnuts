@@ -1,0 +1,50 @@
+<svg viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <radialGradient id="doughGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#D6894A" />
+            <stop offset="100%" stop-color="#B06527" />
+        </radialGradient>
+        <radialGradient id="glazeGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25" />
+            <stop offset="40%" stop-color="#C87834" />
+            <stop offset="100%" stop-color="#C87834" stop-opacity="0.9" />
+        </radialGradient>
+        <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+            <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#2A170F" flood-opacity="0.18" />
+        </filter>
+    </defs>
+    <!-- Base Shadow -->
+    <ellipse cx="140" cy="155" rx="100" ry="92" fill="#000000" opacity="0.12" filter="blur(10px)" />
+    <!-- Dough Body -->
+    <circle cx="140" cy="140" r="105" fill="url(#doughGrad)" stroke="#B06527" stroke-width="3" filter="url(#shadow)" />
+    <!-- Center Hole Dough -->
+    <circle cx="140" cy="140" r="42" fill="#FAF6EB" stroke="#B06527" stroke-width="2" />
+    <!-- Glaze -->
+    <path d="M 140 40
+             C 175 38, 215 65, 230 100
+             C 245 135, 240 180, 218 212
+             C 196 244, 150 248, 115 242
+             C 80 236, 45 208, 40 170
+             C 35 132, 50 85, 85 55
+             C 105 38, 122 41, 140 40 Z"
+          fill="#C87834" opacity="0.95" />
+    <path d="M 140 46
+             C 170 44, 205 68, 222 98
+             C 238 128, 232 170, 212 200
+             C 192 230, 150 235, 118 230
+             C 86 225, 54 200, 48 168
+             C 42 134, 56 92, 88 62
+             C 106 45, 124 47, 140 46 Z"
+          fill="url(#glazeGrad)" />
+    <!-- Glaze Hole Cutout -->
+    <path d="M 140 92
+             C 162 92, 182 110, 182 138
+             C 182 165, 160 185, 138 185
+             C 112 185, 95 162, 95 138
+             C 95 112, 115 92, 140 92 Z"
+          fill="#FAF6EB" />
+    <!-- Glaze Specular Highlight -->
+    <path d="M 90 68 C 115 52, 155 52, 180 62 C 185 64, 182 72, 176 70 C 153 62, 118 62, 96 76 C 90 80, 84 72, 90 68 Z" fill="#FFFFFF" opacity="0.65" />
+    
+    
+</svg>
