@@ -22,13 +22,18 @@ class DatabaseSeeder extends Seeder
 
         // Default admin
         User::firstOrCreate(
-            ['email' => 'ahmehany@gmail.com'],
+            ['email' => 'ahmehany57@gmail.com'],
             [
                 'name' => 'Zeyad',
                 'role' => 'admin',
                 'password' => Hash::make('password'),
+                'email_verified_at' => now(),
+                'phone' => "+201285570507",
+                'is_active' => true,
             ]
         );
+
+
 
         // Default demo customer
         User::firstOrCreate(
@@ -37,7 +42,9 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Ahmed El-Nagdy',
                 'phone' => '+201285570507',
                 'role' => 'cashier',
+                'email_verified_at' => now(),
                 'password' => Hash::make('password'),
+                'is_active' => true,
             ]
         );
 

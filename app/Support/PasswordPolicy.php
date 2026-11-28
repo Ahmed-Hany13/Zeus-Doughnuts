@@ -26,7 +26,7 @@ final class PasswordPolicy
      */
     public static function staffRule(): Password
     {
-        $rule = Password::min(12)
+        $rule = Password::min(8)
             ->letters()
             ->numbers()
             ->mixedCase();
