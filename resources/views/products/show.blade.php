@@ -17,8 +17,8 @@
         <nav class="flex items-center gap-2 text-xs font-semibold text-gray-500">
             <a href="{{ route('home') }}" class="hover:text-zeus-pink">Home</a>
             <span>/</span>
-            <a href="{{ route('home', ['category' => $product->category->value]) }}" class="hover:text-zeus-pink">
-                {{ $product->category->label() }}
+            <a href="{{ route('home', ['category' => $product->category]) }}" class="hover:text-zeus-pink">
+                {{ \App\Support\ProductCategories::label($product->category) }}
             </a>
             <span>/</span>
             <span class="text-zeus-chocolate font-bold truncate">{{ $product->name }}</span>
@@ -52,7 +52,7 @@
                             @elseif ($product->isBox())
                                 📦 Curated Doughnut Box
                             @else
-                                {{ $product->category->label() }}
+                                {{ \App\Support\ProductCategories::label($product->category) }}
                             @endif
                         </span>
 
@@ -139,7 +139,7 @@
                         $flavorOptions = ($eligibleFlavors ?? collect())->map(fn ($f) => [
                             'id' => $f->id,
                             'name' => $f->name,
-                            'category' => $f->category->label(),
+                            'category' => \App\Support\ProductCategories::label($f->category),
                             'image' => asset($f->image ?: 'images/donut.webp'),
                             'stock' => $f->stock,
                         ])->values();

@@ -269,7 +269,7 @@
                                 >
                                 <div class="min-w-0">
                                     <h4 class="text-xs font-semibold text-slate-800 truncate">{{ $prod->name }}</h4>
-                                    <p class="text-[11px] text-slate-400">{{ ucfirst($prod->category->value) }}</p>
+                                    <p class="text-[11px] text-slate-400">{{ \App\Support\ProductCategories::label($prod->category) }}</p>
                                 </div>
                             </div>
                             <div class="text-right shrink-0">

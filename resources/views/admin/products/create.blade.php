@@ -11,21 +11,22 @@
             action="{{ route('admin.products.store') }}"
             enctype="multipart/form-data"
             x-data="{
-                category: '{{ old('category', 'classic') }}',
+                productType: '{{ old('product_type', (old('category') === \App\Support\ProductCategories::BOXES || old('is_custom_box') || in_array(old('box_type'), ['fixed', 'custom'], true)) ? 'box' : 'standard') }}',
+                category: @js(old('category', $categories[0] ?? 'classic')),
                 boxType: '{{ old('box_type', old('is_custom_box') ? 'custom' : 'fixed') }}',
                 boxItems: {{ json_encode(old('box_items', [])) }},
                 availableProducts: {{ json_encode($nonBoxProducts->map(fn($p) => ['id' => $p->id, 'name' => $p->name, 'stock' => $p->stock])) }},
                 init() {
-                    if (this.category === 'boxes' && this.boxType === 'fixed' && this.boxItems.length === 0) {
+                    if (this.productType === 'box' && this.boxType === 'fixed' && this.boxItems.length === 0) {
                         this.addItem();
                     }
-                    this.$watch('category', (value) => {
-                        if (value === 'boxes' && this.boxType === 'fixed' && this.boxItems.length === 0) {
+                    this.$watch('productType', (value) => {
+                        if (value === 'box' && this.boxType === 'fixed' && this.boxItems.length === 0) {
                             this.addItem();
                         }
                     });
                     this.$watch('boxType', (value) => {
-                        if (this.category === 'boxes' && value === 'fixed' && this.boxItems.length === 0) {
+                        if (this.productType === 'box' && value === 'fixed' && this.boxItems.length === 0) {
                             this.addItem();
                         }
                     });
@@ -60,17 +61,54 @@
                         hint="Leave blank to automatically slugify the product name"
                     />
 
+                    <!-- Product Type -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Product Type</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                                :class="productType === 'standard' ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 hover:border-slate-300'">
+                                <input type="radio" name="product_type" value="standard" x-model="productType" class="mt-0.5 text-rose-600 focus:ring-rose-500">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Standard Product</div>
+                                    <div class="text-[11px] text-slate-500">Doughnuts, cookies, drinks, or any custom category.</div>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                                :class="productType === 'box' ? 'border-rose-500 bg-rose-50/40' : 'border-slate-200 hover:border-slate-300'">
+                                <input type="radio" name="product_type" value="box" x-model="productType" class="mt-0.5 text-rose-600 focus:ring-rose-500">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">Box Product (Fixed or Custom)</div>
+                                    <div class="text-[11px] text-slate-500">Automatically assigned to the Boxes category.</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
                     <!-- Category -->
-                    <div>
-                        <x-admin.select
+                    <div x-show="productType === 'standard'">
+                        <x-admin.input
                             name="category"
                             label="Category"
+                            list="category-suggestions"
                             x-model="category"
-                        >
+                            x-bind:disabled="productType !== 'standard'"
+                            autocomplete="off"
+                            placeholder="Select or type a category (e.g. Classic, Drinks)"
+                            hint="Pick an existing category or type a new name. 'boxes' is reserved."
+                        />
+                        <datalist id="category-suggestions">
                             @foreach ($categories as $cat)
-                                <option value="{{ $cat->value }}">{{ $cat->label() }}</option>
+                                <option value="{{ $cat }}">{{ \App\Support\ProductCategories::label($cat) }}</option>
                             @endforeach
-                        </x-admin.select>
+                        </datalist>
+                    </div>
+
+                    <div x-show="productType === 'box'" x-cloak>
+                        <input type="hidden" name="category" value="{{ \App\Support\ProductCategories::BOXES }}" x-bind:disabled="productType !== 'box'">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+                        <div class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+                            Boxes (automatic for box products)
+                        </div>
                     </div>
 
                     <!-- Price -->
@@ -83,7 +121,7 @@
                     />
 
                     <!-- Stock (nullable) -->
-                    <div x-show="category !== 'boxes'">
+                    <div x-show="productType !== 'box'">
                         <x-admin.input
                             name="stock"
                             type="number"
@@ -93,7 +131,7 @@
                         />
                     </div>
 
-                    <div x-show="category === 'boxes'" class="p-3 bg-amber-50 rounded-lg text-xs text-amber-800 flex items-center">
+                    <div x-show="productType === 'box'" x-cloak class="p-3 bg-amber-50 rounded-lg text-xs text-amber-800 flex items-center">
                         <div>
                             <strong>Note on Boxes:</strong> Stock is derived dynamically from the available inventory of constituent box doughnuts.
                         </div>
@@ -111,8 +149,8 @@
                 </div>
             </x-admin.card>
 
-            <!-- Box Type & Configuration (Only shown when category is boxes) -->
-            <template x-if="category === 'boxes'">
+            <!-- Box Type & Configuration (Only shown when productType is box) -->
+            <template x-if="productType === 'box'">
                 <div x-cloak class="space-y-6 transition-all">
                     <x-admin.card title="Box Type" pretitle="Fixed vs Build-Your-Own">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -227,18 +265,16 @@
                                     <label class="block text-xs font-semibold text-slate-700 mb-2">Allowed Flavor Categories</label>
                                     <div class="flex flex-wrap gap-4">
                                         @foreach ($categories as $cat)
-                                            @if ($cat->value !== 'boxes')
-                                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
-                                                    <input
-                                                        type="checkbox"
-                                                        name="allowed_categories[]"
-                                                        value="{{ $cat->value }}"
-                                                        @checked(in_array($cat->value, (array) old('allowed_categories', ['classic', 'filled']), true))
-                                                        class="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
-                                                    >
-                                                    <span>{{ $cat->label() }}</span>
-                                                </label>
-                                            @endif
+                                            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    name="allowed_categories[]"
+                                                    value="{{ $cat }}"
+                                                    @checked(in_array($cat, (array) old('allowed_categories', ['classic', 'filled']), true))
+                                                    class="rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                                                >
+                                                <span>{{ \App\Support\ProductCategories::label($cat) }}</span>
+                                            </label>
                                         @endforeach
                                     </div>
                                     @error('allowed_categories')

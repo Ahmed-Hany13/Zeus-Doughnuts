@@ -215,13 +215,13 @@
                         </a>
 
                         @foreach ($categories as $cat)
-                            <a href="{{ route('home', ['category' => $cat->value]) }}#menu"
-                                data-filter-category="{{ $cat->value }}"
+                            <a href="{{ route('home', ['category' => $cat]) }}#menu"
+                                data-filter-category="{{ $cat }}"
                                 data-filter-source="menu"
-                                @click.prevent="selectCategory(@js($cat->value), { scroll: false })"
-                                :class="categoryClass(@js($cat->value))"
-                                class="snap-start shrink-0 px-4 py-2 rounded-full text-xs font-black tracking-wide whitespace-nowrap transition-all {{ $currentCategory === $cat->value ? 'bg-zeus-pink text-white shadow-md' : 'bg-white hover:bg-amber-100/80 text-zeus-chocolate border border-amber-200' }}">
-                                {{ strtoupper($cat->label()) }}
+                                @click.prevent="selectCategory(@js($cat), { scroll: false })"
+                                :class="categoryClass(@js($cat))"
+                                class="snap-start shrink-0 px-4 py-2 rounded-full text-xs font-black tracking-wide whitespace-nowrap transition-all {{ $currentCategory === $cat ? 'bg-zeus-pink text-white shadow-md' : 'bg-white hover:bg-amber-100/80 text-zeus-chocolate border border-amber-200' }}">
+                                {{ strtoupper(\App\Support\ProductCategories::label($cat)) }}
                             </a>
                         @endforeach
                     </div>

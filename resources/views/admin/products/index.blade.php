@@ -52,8 +52,8 @@
                         <select name="category" class="w-full min-h-[44px] py-2 text-xs rounded-lg border-slate-300 focus:border-rose-500 focus:ring-rose-500 text-slate-800">
                             <option value="">All Categories</option>
                             @foreach ($categories as $cat)
-                                <option value="{{ $cat->value }}" {{ $currentCategory === $cat->value ? 'selected' : '' }}>
-                                    {{ $cat->label() }}
+                                <option value="{{ $cat }}" {{ $currentCategory === $cat ? 'selected' : '' }}>
+                                    {{ \App\Support\ProductCategories::label($cat) }}
                                 </option>
                             @endforeach
                         </select>
@@ -104,8 +104,8 @@
                 <select name="category" class="w-full py-1.5 text-xs rounded-lg border-slate-300 focus:border-rose-500 focus:ring-rose-500 text-slate-800">
                     <option value="">All Categories</option>
                     @foreach ($categories as $cat)
-                        <option value="{{ $cat->value }}" {{ $currentCategory === $cat->value ? 'selected' : '' }}>
-                            {{ $cat->label() }}
+                        <option value="{{ $cat }}" {{ $currentCategory === $cat ? 'selected' : '' }}>
+                            {{ \App\Support\ProductCategories::label($cat) }}
                         </option>
                     @endforeach
                 </select>
@@ -170,10 +170,10 @@
                                     'cookies' => 'purple',
                                     'boxes' => 'sky',
                                 ];
-                                $catColor = $catColors[$prod->category->value] ?? 'slate';
+                                $catColor = $catColors[$prod->category] ?? 'slate';
                             @endphp
                             <x-admin.badge :color="$catColor">
-                                {{ $prod->category->label() }}
+                                {{ \App\Support\ProductCategories::label($prod->category) }}
                             </x-admin.badge>
                         </td>
                         <td class="font-bold text-slate-900">
@@ -294,7 +294,7 @@
                         'cookies' => 'purple',
                         'boxes' => 'sky',
                     ];
-                    $catColor = $catColors[$prod->category->value] ?? 'slate';
+                    $catColor = $catColors[$prod->category] ?? 'slate';
                 @endphp
                 <x-admin.mobile-card>
                     <x-slot:header>
@@ -308,7 +308,7 @@
                                 <div class="font-bold text-slate-900 break-words">{{ $prod->name }}</div>
                                 <div class="mt-1">
                                     <x-admin.badge :color="$catColor">
-                                        {{ $prod->category->label() }}
+                                        {{ \App\Support\ProductCategories::label($prod->category) }}
                                     </x-admin.badge>
                                 </div>
                             </div>

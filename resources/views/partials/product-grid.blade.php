@@ -24,7 +24,7 @@
                             <div class="absolute top-1.5 inset-x-1.5 md:static md:inset-auto flex items-center justify-between gap-1 z-10 pointer-events-none md:pointer-events-auto md:mb-3">
                                 <span
                                     class="text-[9px] md:text-[10px] font-black uppercase px-1.5 md:px-2.5 py-0.5 rounded-full shadow-xs md:shadow-none {{ $product->isBox() ? 'bg-purple-100/95 text-purple-800' : 'bg-amber-100/95 text-amber-800' }}">
-                                    {{ $product->isCustomBox() ? 'CUSTOM BOX' : ($product->isBox() ? 'PRESET BOX' : strtoupper($product->category->label())) }}
+                                    {{ $product->isCustomBox() ? 'CUSTOM BOX' : ($product->isBox() ? 'PRESET BOX' : strtoupper(\App\Support\ProductCategories::label($product->category))) }}
                                 </span>
 
                                 @if ($product->is_featured)
