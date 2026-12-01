@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
@@ -21,7 +20,7 @@ test('all registered admin routes enforce explicit role permissions for admin, c
         'slug' => 'matrix-glazed',
         'description' => 'Test donut',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'price' => 5.00,
         'stock' => 20,
         'is_active' => true,
@@ -190,7 +189,7 @@ test('all registered admin routes enforce explicit role permissions for admin, c
                 'slug' => 'matrix-glazed-2',
                 'description' => 'Test donut',
                 'image' => 'images/products/traditional-glazed.svg',
-                'category' => ProductCategory::Classic,
+                'category' => 'classic',
                 'price' => 5.00,
                 'stock' => 20,
                 'is_active' => true,

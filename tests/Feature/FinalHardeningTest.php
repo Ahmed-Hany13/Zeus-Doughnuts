@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\AdminAuditLog;
 use App\Models\Coupon;
 use App\Models\Order;
@@ -73,8 +72,8 @@ test('admin product create, update, and delete are recorded in audit logs', func
 test('admin coupon, hero slot, order, and review actions are recorded in audit logs', function () {
     $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
     $client = User::factory()->create(['role' => 'client', 'email_verified_at' => now()]);
-    $donut = Product::factory()->create(['category' => ProductCategory::Classic, 'is_active' => true]);
-    $donut2 = Product::factory()->create(['category' => ProductCategory::Filled, 'is_active' => true]);
+    $donut = Product::factory()->create(['category' => 'classic', 'is_active' => true]);
+    $donut2 = Product::factory()->create(['category' => 'filled', 'is_active' => true]);
 
     // Coupon create + update + delete
     $this->actingAs($admin)->post(route('admin.coupons.store'), [

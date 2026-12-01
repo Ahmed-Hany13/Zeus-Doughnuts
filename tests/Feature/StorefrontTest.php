@@ -1,13 +1,14 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\ProductCategories;
+use Database\Seeders\ProductSeeder;
 
 beforeEach(function () {
-    $this->seed(\Database\Seeders\ProductSeeder::class);
+    $this->seed(ProductSeeder::class);
 });
 
 test('storefront homepage renders with products, categories and featured items', function () {
@@ -23,7 +24,7 @@ test('storefront homepage renders with products, categories and featured items',
 test('homepage shows active custom boxes separately while keeping fixed boxes and other products in the menu', function () {
     $customBox = Product::factory()->create([
         'name' => 'Build Your Own Box Test',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'is_custom_box' => true,
         'is_featured' => true,
         'box_size' => 3,
@@ -33,7 +34,7 @@ test('homepage shows active custom boxes separately while keeping fixed boxes an
     ]);
     $inactiveCustomBox = Product::factory()->create([
         'name' => 'Inactive Custom Box Test',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'is_custom_box' => true,
         'box_size' => 4,
         'allowed_categories' => ['classic'],
@@ -65,7 +66,7 @@ test('homepage shows active custom boxes separately while keeping fixed boxes an
 test('custom boxes are excluded from all ajax menu categories and search results', function () {
     $customBox = Product::factory()->create([
         'name' => 'Unique Custom Box Search Result',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'is_custom_box' => true,
         'box_size' => 3,
         'allowed_categories' => ['classic'],
@@ -73,8 +74,8 @@ test('custom boxes are excluded from all ajax menu categories and search results
 
     $urls = ['/'];
 
-    foreach (ProductCategory::cases() as $category) {
-        $urls[] = '/?category='.$category->value;
+    foreach (ProductCategories::availableForMenu() as $category) {
+        $urls[] = '/?category='.$category;
     }
 
     $urls[] = '/?search='.urlencode($customBox->name);
@@ -106,7 +107,7 @@ test('custom boxes are excluded from all ajax menu categories and search results
 
 test('custom boxes section is omitted when there are no active custom boxes', function () {
     Product::factory()->create([
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'is_custom_box' => true,
         'is_active' => false,
         'box_size' => 3,
@@ -133,7 +134,7 @@ test('can filter products by category', function () {
 });
 
 test('cookies category lists and filters its seeded products idempotently', function () {
-    $this->seed(\Database\Seeders\ProductSeeder::class);
+    $this->seed(ProductSeeder::class);
 
     $response = $this->get('/?category=cookies');
     $response->assertOk()
@@ -143,10 +144,10 @@ test('cookies category lists and filters its seeded products idempotently', func
         ->assertSee('Double Chocolate Sea Salt Cookie');
 
     expect($response->viewData('categories'))->toBe([
-        ProductCategory::Classic,
-        ProductCategory::Filled,
-        ProductCategory::Cookies,
-        ProductCategory::Boxes,
+        'classic',
+        'filled',
+        'cookies',
+        'boxes',
     ]);
 
     $cookieProducts = $response->viewData('products');

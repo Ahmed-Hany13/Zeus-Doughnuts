@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\AdminAuditLog;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -102,7 +101,7 @@ test('cashier product update validates only stock and is_active, rejects boxes a
         'slug' => 'classic-ring',
         'description' => 'Yum',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'price' => 4.50,
         'stock' => 15,
         'is_active' => true,
@@ -114,7 +113,7 @@ test('cashier product update validates only stock and is_active, rejects boxes a
         'slug' => 'party-box',
         'description' => 'Box',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'price' => 25.00,
         'stock' => null,
         'is_active' => true,
@@ -131,7 +130,7 @@ test('cashier product update validates only stock and is_active, rejects boxes a
             'is_active' => false,
             'price' => 0.01,
             'name' => 'Free Donut',
-            'category' => ProductCategory::Cookies->value,
+            'category' => 'cookies',
             'box_size' => 99,
             'role' => 'admin',
         ])
@@ -142,7 +141,7 @@ test('cashier product update validates only stock and is_active, rejects boxes a
     expect($donut->is_active)->toBeFalse();
     expect((float) $donut->price)->toBe(4.50);
     expect($donut->name)->toBe('Classic Ring');
-    expect($donut->category)->toBe(ProductCategory::Classic);
+    expect($donut->category)->toBe('classic');
     expect($donut->box_size)->toBeNull();
 
     // Out-of-range stock is rejected
@@ -192,7 +191,7 @@ test('cashier order workflow enforces valid transitions, prevents paying cancell
         'slug' => 'glazed-order-test',
         'description' => 'Glazed',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'price' => 5.00,
         'stock' => 10,
         'is_active' => true,
@@ -533,7 +532,7 @@ test('state-changing cashier and staff endpoints are throttled', function () {
         'slug' => 'throttle-donut',
         'description' => 'Test',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'price' => 3.00,
         'stock' => 10,
         'is_active' => true,

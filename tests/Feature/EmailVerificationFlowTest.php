@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -15,7 +14,7 @@ function createTestDonut(): Product
         'slug' => 'verification-glazed-'.uniqid(),
         'description' => 'Fresh glazed donut',
         'image' => 'images/products/traditional-glazed.svg',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'price' => 5.00,
         'stock' => 20,
         'is_active' => true,

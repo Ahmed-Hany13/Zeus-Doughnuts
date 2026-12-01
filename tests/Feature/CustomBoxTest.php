@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Product;
@@ -19,7 +18,7 @@ function makeCustomBox(array $overrides = []): Product
 {
     return Product::factory()->create(array_merge([
         'name' => 'Build Your Own Box',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'price' => 120.00,
         'stock' => null,
         'is_active' => true,
@@ -32,6 +31,9 @@ function makeCustomBox(array $overrides = []): Product
 
 test('admin can create and edit a custom box with valid fields', function () {
     $admin = makeAdmin();
+    Product::factory()->create(['category' => 'classic']);
+    Product::factory()->create(['category' => 'filled']);
+    Product::factory()->create(['category' => 'cookies']);
 
     $createResponse = $this->actingAs($admin)->post(route('admin.products.store'), [
         'name' => 'Zeus Custom 3-Pack',
@@ -105,10 +107,10 @@ test('admin rejects invalid custom box size or boxes in allowed categories', fun
 
 test('adding a custom box with fewer or more than box_size items is rejected', function () {
     $box = makeCustomBox(['box_size' => 3, 'allow_duplicates' => false]);
-    $f1 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $f2 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $f3 = Product::factory()->create(['category' => ProductCategory::Filled, 'stock' => 10]);
-    $f4 = Product::factory()->create(['category' => ProductCategory::Filled, 'stock' => 10]);
+    $f1 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $f2 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $f3 = Product::factory()->create(['category' => 'filled', 'stock' => 10]);
+    $f4 = Product::factory()->create(['category' => 'filled', 'stock' => 10]);
 
     $tooFew = $this->postJson(route('cart.add'), [
         'product_id' => $box->id,
@@ -135,10 +137,10 @@ test('flavor from disallowed category, inactive, or out of stock is rejected', f
         'allow_duplicates' => false,
     ]);
 
-    $valid = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $disallowed = Product::factory()->create(['category' => ProductCategory::Cookies, 'stock' => 10]);
-    $inactive = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10, 'is_active' => false]);
-    $outOfStock = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 0]);
+    $valid = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $disallowed = Product::factory()->create(['category' => 'cookies', 'stock' => 10]);
+    $inactive = Product::factory()->create(['category' => 'classic', 'stock' => 10, 'is_active' => false]);
+    $outOfStock = Product::factory()->create(['category' => 'classic', 'stock' => 0]);
 
     $this->postJson(route('cart.add'), [
         'product_id' => $box->id,
@@ -157,8 +159,8 @@ test('flavor from disallowed category, inactive, or out of stock is rejected', f
 });
 
 test('duplicates are rejected when allow_duplicates is false and accepted when true', function () {
-    $f1 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $f2 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $f1 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $f2 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
 
     $noDupBox = makeCustomBox(['box_size' => 3, 'allow_duplicates' => false]);
     $this->postJson(route('cart.add'), [
@@ -175,8 +177,8 @@ test('duplicates are rejected when allow_duplicates is false and accepted when t
 
 test('different selections produce separate cart lines and identical selections merge', function () {
     $box = makeCustomBox(['box_size' => 2, 'allow_duplicates' => true]);
-    $f1 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $f2 = Product::factory()->create(['category' => ProductCategory::Filled, 'stock' => 10]);
+    $f1 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $f2 = Product::factory()->create(['category' => 'filled', 'stock' => 10]);
 
     // Selection A: f1 + f2
     $this->postJson(route('cart.add'), [
@@ -206,8 +208,8 @@ test('different selections produce separate cart lines and identical selections 
 test('guest cart merge on login preserves custom box selections and merges identical ones', function () {
     $user = User::factory()->create();
     $box = makeCustomBox(['box_size' => 2, 'allow_duplicates' => true]);
-    $f1 = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
-    $f2 = Product::factory()->create(['category' => ProductCategory::Filled, 'stock' => 10]);
+    $f1 = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
+    $f2 = Product::factory()->create(['category' => 'filled', 'stock' => 10]);
 
     // Pre-existing user cart with Selection A (qty 1)
     $this->actingAs($user)->postJson(route('cart.add'), [
@@ -249,18 +251,18 @@ test('guest cart merge on login preserves custom box selections and merges ident
 test('cross-cart stock aggregation blocks exceeding shared flavor stock across fixed and custom boxes', function () {
     $chocolate = Product::factory()->create([
         'name' => 'Chocolate Glazed',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'stock' => 4,
     ]);
     $vanilla = Product::factory()->create([
         'name' => 'Vanilla Glazed',
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
         'stock' => 10,
     ]);
 
     $fixedBox = Product::factory()->create([
         'name' => 'Fixed Duo',
-        'category' => ProductCategory::Boxes,
+        'category' => 'boxes',
         'is_custom_box' => false,
         'price' => 80,
         'stock' => null,
@@ -293,8 +295,8 @@ test('cross-cart stock aggregation blocks exceeding shared flavor stock across f
 test('checkout decrements flavor stock, stores order selection snapshots, and blocks oversell', function () {
     $user = User::factory()->create();
     $box = makeCustomBox(['box_size' => 3, 'allow_duplicates' => true]);
-    $f1 = Product::factory()->create(['name' => 'Lotus Biscoff', 'category' => ProductCategory::Filled, 'stock' => 5]);
-    $f2 = Product::factory()->create(['name' => 'Classic Glazed', 'category' => ProductCategory::Classic, 'stock' => 5]);
+    $f1 = Product::factory()->create(['name' => 'Lotus Biscoff', 'category' => 'filled', 'stock' => 5]);
+    $f2 = Product::factory()->create(['name' => 'Classic Glazed', 'category' => 'classic', 'stock' => 5]);
 
     $this->actingAs($user)->postJson(route('cart.add'), [
         'product_id' => $box->id,
@@ -362,7 +364,7 @@ test('checkout decrements flavor stock, stores order selection snapshots, and bl
 
 test('adding a custom box returns to the previous menu query and refreshes the basket header', function () {
     $box = makeCustomBox(['box_size' => 1, 'price' => 42.50]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
     $menuUrl = route('menu', ['category' => 'boxes', 'search' => 'build'], false);
 
     $this->from($menuUrl)
@@ -397,7 +399,7 @@ test('adding a custom box returns to the previous menu query and refreshes the b
 
 test('refreshing a custom box page keeps its original return URL', function () {
     $box = makeCustomBox(['box_size' => 1]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
     $menuUrl = route('menu', ['category' => 'boxes', 'search' => 'fresh'], false);
     $boxUrl = route('products.show', $box);
     $sessionKey = CustomBoxReturnUrl::sessionKey($box->slug);
@@ -416,7 +418,7 @@ test('refreshing a custom box page keeps its original return URL', function () {
 
 test('a direct custom box visit falls back to the menu after adding', function () {
     $box = makeCustomBox(['box_size' => 1]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
     $sessionKey = CustomBoxReturnUrl::sessionKey($box->slug);
 
     $this->get(route('products.show', $box))->assertOk();
@@ -432,7 +434,7 @@ test('a direct custom box visit falls back to the menu after adding', function (
 
 test('unsafe custom box return URLs fall back to the menu', function (string $returnUrl) {
     $box = makeCustomBox(['box_size' => 1]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
 
     $this->post(route('cart.add'), [
         'product_id' => $box->id,
@@ -446,7 +448,7 @@ test('unsafe custom box return URLs fall back to the menu', function (string $re
 
 test('custom box selection errors return to the box page and preserve the return URL', function () {
     $box = makeCustomBox(['box_size' => 2]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
     $menuUrl = route('menu', ['category' => 'boxes'], false);
     $boxUrl = route('products.show', $box);
     $sessionKey = CustomBoxReturnUrl::sessionKey($box->slug);
@@ -468,7 +470,7 @@ test('custom box selection errors return to the box page and preserve the return
 
 test('opening a custom box from its homepage section returns to the section anchor', function () {
     $box = makeCustomBox(['box_size' => 1]);
-    $flavor = Product::factory()->create(['category' => ProductCategory::Classic, 'stock' => 10]);
+    $flavor = Product::factory()->create(['category' => 'classic', 'stock' => 10]);
     $returnUrl = route('home', [], false).'#custom-boxes';
     $productUrl = route('products.show', $box->slug).'?'.http_build_query(['return_to' => $returnUrl]);
     $sessionKey = CustomBoxReturnUrl::sessionKey($box->slug);

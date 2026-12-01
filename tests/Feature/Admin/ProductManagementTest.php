@@ -4,8 +4,6 @@ use App\Models\Order;
 use App\Models\OrderDetail;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 
 beforeEach(function () {
     $this->admin = User::factory()->create([
@@ -42,6 +40,7 @@ test('admin can create box product with component recipe', function () {
     $response = $this->actingAs($this->admin)->post(route('admin.products.store'), [
         'name' => 'Mount Olympus Special Box',
         'category' => 'boxes',
+        'box_type' => 'fixed',
         'price' => 19.99,
         'stock' => null,
         'is_active' => true,
@@ -110,7 +109,7 @@ test('creating a classic product with no box items succeeds', function () {
 
     $product = Product::where('name', 'Classic Plain')->first();
     expect($product)->not->toBeNull()
-        ->and($product->category->value)->toBe('classic')
+        ->and($product->category)->toBe('classic')
         ->and($product->items()->count())->toBe(0);
 });
 
@@ -131,7 +130,7 @@ test('creating a classic product with a stray blank box items row still succeeds
 
     $product = Product::where('name', 'Classic Stray Row')->first();
     expect($product)->not->toBeNull()
-        ->and($product->category->value)->toBe('classic')
+        ->and($product->category)->toBe('classic')
         ->and($product->items()->count())->toBe(0);
 });
 
@@ -142,6 +141,7 @@ test('creating a boxes product with valid components saves pivot rows', function
     $response = $this->actingAs($this->admin)->post(route('admin.products.store'), [
         'name' => 'Valid Admin Box',
         'category' => 'boxes',
+        'box_type' => 'fixed',
         'price' => 22.00,
         'stock' => null,
         'is_active' => true,
@@ -156,7 +156,7 @@ test('creating a boxes product with valid components saves pivot rows', function
 
     $box = Product::where('name', 'Valid Admin Box')->first();
     expect($box)->not->toBeNull()
-        ->and($box->category->value)->toBe('boxes')
+        ->and($box->category)->toBe('boxes')
         ->and($box->items()->count())->toBe(2)
         ->and($box->items->firstWhere('id', $comp1->id)->pivot->quantity)->toBe(2)
         ->and($box->items->firstWhere('id', $comp2->id)->pivot->quantity)->toBe(1);
@@ -166,6 +166,7 @@ test('creating a boxes product with no components fails validation', function ()
     $response = $this->actingAs($this->admin)->from(route('admin.products.create'))->post(route('admin.products.store'), [
         'name' => 'Empty Box',
         'category' => 'boxes',
+        'box_type' => 'fixed',
         'price' => 18.00,
         'stock' => null,
         'is_active' => true,
@@ -209,6 +210,6 @@ test('changing a box to classic removes its composition', function () {
 
     $box->refresh();
     expect($box->name)->toBe('Converted Classic')
-        ->and($box->category->value)->toBe('classic')
+        ->and($box->category)->toBe('classic')
         ->and($box->items()->count())->toBe(0);
 });

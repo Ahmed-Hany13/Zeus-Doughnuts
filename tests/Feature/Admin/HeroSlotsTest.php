@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductCategory;
 use App\Models\HeroSlot;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -15,10 +14,10 @@ test('admin can update hero slots, auto mode picks top selling product, and clie
 
     // 2. Admin can update slots
     $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
-    $prod1 = Product::factory()->create(['name' => 'Donut Left', 'is_active' => true, 'category' => ProductCategory::Classic]);
-    $prod2 = Product::factory()->create(['name' => 'Donut Right', 'is_active' => true, 'category' => ProductCategory::Classic]);
-    $topSelling = Product::factory()->create(['name' => 'Top Donut', 'is_active' => true, 'category' => ProductCategory::Filled]);
-    $otherSelling = Product::factory()->create(['name' => 'Other Donut', 'is_active' => true, 'category' => ProductCategory::Filled]);
+    $prod1 = Product::factory()->create(['name' => 'Donut Left', 'is_active' => true, 'category' => 'classic']);
+    $prod2 = Product::factory()->create(['name' => 'Donut Right', 'is_active' => true, 'category' => 'classic']);
+    $topSelling = Product::factory()->create(['name' => 'Top Donut', 'is_active' => true, 'category' => 'filled']);
+    $otherSelling = Product::factory()->create(['name' => 'Other Donut', 'is_active' => true, 'category' => 'filled']);
 
     $updateResponse = $this->actingAs($admin)->put(route('admin.hero.update'), [
         'slots' => [
@@ -101,12 +100,12 @@ test('homepage shows chosen hero products and falls back when a product is inact
         'name' => 'Fallback Hero Donut',
         'is_active' => true,
         'is_featured' => true,
-        'category' => ProductCategory::Classic,
+        'category' => 'classic',
     ]);
 
-    $left = Product::factory()->create(['name' => 'Active Left Donut', 'is_active' => true, 'category' => ProductCategory::Classic]);
-    $center = Product::factory()->create(['name' => 'Active Center Donut', 'is_active' => true, 'category' => ProductCategory::Filled]);
-    $right = Product::factory()->create(['name' => 'Active Right Donut', 'is_active' => true, 'category' => ProductCategory::Classic]);
+    $left = Product::factory()->create(['name' => 'Active Left Donut', 'is_active' => true, 'category' => 'classic']);
+    $center = Product::factory()->create(['name' => 'Active Center Donut', 'is_active' => true, 'category' => 'filled']);
+    $right = Product::factory()->create(['name' => 'Active Right Donut', 'is_active' => true, 'category' => 'classic']);
 
     HeroSlot::updateOrCreate(
         ['slot' => 'special_left'],
