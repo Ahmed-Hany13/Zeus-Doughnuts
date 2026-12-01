@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\ProductCategory;
+use App\Support\ProductCategories;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +32,6 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'category' => ProductCategory::class,
             'price' => 'decimal:2',
             'stock' => 'integer',
             'is_active' => 'boolean',
@@ -70,10 +69,7 @@ class Product extends Model
 
     public function isBox(): bool
     {
-        return $this->category === ProductCategory::Boxes
-            || $this->category === ProductCategory::boxes
-            || ($this->category instanceof ProductCategory && $this->category->value === 'boxes')
-            || $this->category === 'boxes';
+        return $this->category === ProductCategories::BOXES;
     }
 
     public function isCustomBox(): bool
@@ -90,7 +86,7 @@ class Product extends Model
     {
         $allowed = array_values(array_diff(
             $this->allowed_categories ?? [],
-            [ProductCategory::Boxes->value]
+            [ProductCategories::BOXES]
         ));
 
         if (empty($allowed)) {
@@ -167,23 +163,21 @@ class Product extends Model
     public function scopeCustomBoxes(Builder $query): Builder
     {
         return $query
-            ->where('category', ProductCategory::Boxes->value)
+            ->where('category', ProductCategories::BOXES)
             ->where('is_custom_box', true);
     }
 
     public function scopeExcludingCustomBoxes(Builder $query): Builder
     {
         return $query->where(function (Builder $query) {
-            $query->where('category', '!=', ProductCategory::Boxes->value)
+            $query->where('category', '!=', ProductCategories::BOXES)
                 ->orWhere('is_custom_box', false)
                 ->orWhereNull('is_custom_box');
         });
     }
 
-    public function scopeInCategory(Builder $query, ProductCategory|string $category): Builder
+    public function scopeInCategory(Builder $query, string $category): Builder
     {
-        $value = $category instanceof ProductCategory ? $category->value : $category;
-
-        return $query->where('category', $value);
+        return $query->where('category', $category);
     }
 }

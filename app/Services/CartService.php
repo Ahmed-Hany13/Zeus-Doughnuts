@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
-use App\Enums\ProductCategory;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\Product;
+use App\Support\ProductCategories;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -120,7 +120,7 @@ class CartService
         }
 
         if (! $product->is_active) {
-            return ['success' => false, 'message' => 'Sorry, "' . $product->name . '" is currently unavailable.'];
+            return ['success' => false, 'message' => 'Sorry, "'.$product->name.'" is currently unavailable.'];
         }
 
         if ($product->isCustomBox()) {
@@ -130,7 +130,7 @@ class CartService
         $product->loadMissing('items');
         $available = $product->availableQuantity();
         if ($available <= 0) {
-            return ['success' => false, 'message' => 'Sorry, "' . $product->name . '" is currently sold out.'];
+            return ['success' => false, 'message' => 'Sorry, "'.$product->name.'" is currently sold out.'];
         }
 
         $cart = $this->getCart();
@@ -147,13 +147,13 @@ class CartService
             if ($allowedAdd <= 0) {
                 return [
                     'success' => false,
-                    'message' => 'You already have all available units (' . $available . ') of "' . $product->name . '" in your cart.',
+                    'message' => 'You already have all available units ('.$available.') of "'.$product->name.'" in your cart.',
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => 'Only ' . $available . ' available in total. You can add at most ' . $allowedAdd . ' more.',
+                'message' => 'Only '.$available.' available in total. You can add at most '.$allowedAdd.' more.',
             ];
         }
 
@@ -178,7 +178,7 @@ class CartService
 
         return [
             'success' => true,
-            'message' => '"' . $product->name . '" added to your basket!',
+            'message' => '"'.$product->name.'" added to your basket!',
             'totals' => $this->getTotals(),
         ];
     }
@@ -208,7 +208,7 @@ class CartService
                 if ($qty > 1) {
                     return [
                         'success' => false,
-                        'message' => 'Duplicate flavors are not allowed in "' . $box->name . '".',
+                        'message' => 'Duplicate flavors are not allowed in "'.$box->name.'".',
                     ];
                 }
             }
@@ -216,7 +216,7 @@ class CartService
 
         $allowedCategories = array_values(array_diff(
             $box->allowed_categories ?? [],
-            [ProductCategory::Boxes->value]
+            [ProductCategories::BOXES]
         ));
 
         $flavors = Product::whereIn('id', array_keys($normalized))->get()->keyBy('id');
@@ -227,17 +227,17 @@ class CartService
                 return ['success' => false, 'message' => 'One or more selected flavors are no longer available.'];
             }
 
-            if (! in_array($flavor->category->value, $allowedCategories, true)) {
+            if (! in_array($flavor->category, $allowedCategories, true)) {
                 return [
                     'success' => false,
-                    'message' => '"' . $flavor->name . '" is not allowed in "' . $box->name . '".',
+                    'message' => '"'.$flavor->name.'" is not allowed in "'.$box->name.'".',
                 ];
             }
 
             if (! is_null($flavor->stock) && $flavor->stock <= 0) {
                 return [
                     'success' => false,
-                    'message' => 'Sorry, "' . $flavor->name . '" is currently out of stock.',
+                    'message' => 'Sorry, "'.$flavor->name.'" is currently out of stock.',
                 ];
             }
         }
@@ -278,7 +278,7 @@ class CartService
 
         return [
             'success' => true,
-            'message' => '"' . $box->name . '" added to your basket!',
+            'message' => '"'.$box->name.'" added to your basket!',
             'totals' => $this->getTotals(),
         ];
     }
@@ -500,7 +500,7 @@ class CartService
         if ($subtotal < (float) $coupon->min_order_amount) {
             return [
                 'success' => false,
-                'message' => 'Minimum order amount for this coupon is $' . number_format($coupon->min_order_amount, 2) . '.',
+                'message' => 'Minimum order amount for this coupon is $'.number_format($coupon->min_order_amount, 2).'.',
             ];
         }
 
@@ -508,7 +508,7 @@ class CartService
 
         return [
             'success' => true,
-            'message' => 'Coupon "' . $coupon->code . '" applied successfully!',
+            'message' => 'Coupon "'.$coupon->code.'" applied successfully!',
             'totals' => $this->getTotals(),
         ];
     }
@@ -544,21 +544,25 @@ class CartService
         $coupon = Coupon::find($couponId);
         if (! $coupon || ! $coupon->is_active) {
             session()->forget('applied_coupon_id');
+
             return null;
         }
 
         if ($coupon->starts_at && now()->lt($coupon->starts_at)) {
             session()->forget('applied_coupon_id');
+
             return null;
         }
 
         if ($coupon->expires_at && now()->gt($coupon->expires_at)) {
             session()->forget('applied_coupon_id');
+
             return null;
         }
 
         if ($coupon->max_uses && $coupon->used_count >= $coupon->max_uses) {
             session()->forget('applied_coupon_id');
+
             return null;
         }
 

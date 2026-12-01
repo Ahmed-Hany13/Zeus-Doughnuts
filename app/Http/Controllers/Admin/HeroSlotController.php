@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ProductCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\HeroSlotRequest;
 use App\Models\HeroSlot;
 use App\Models\Product;
 use App\Services\AdminAuditLogger;
+use App\Support\ProductCategories;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -22,7 +22,7 @@ class HeroSlotController extends Controller
         $slots = HeroSlot::with('product')->get()->keyBy('slot');
         $products = Product::query()
             ->active()
-            ->where('category', '!=', ProductCategory::Boxes->value)
+            ->where('category', '!=', ProductCategories::BOXES)
             ->orderBy('name')
             ->get();
 

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ProductCategory;
 use App\Events\OrderPlaced;
 use App\Models\Address;
 use App\Models\Coupon;
@@ -11,6 +10,7 @@ use App\Models\OrderDetail;
 use App\Models\OrderDetailSelection;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Support\ProductCategories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -197,7 +197,7 @@ class CheckoutController extends Controller
 
                     $allowedCategories = array_values(array_diff(
                         $product->allowed_categories ?? [],
-                        [ProductCategory::Boxes->value]
+                        [ProductCategories::BOXES]
                     ));
 
                     foreach ($item->selections as $selection) {
@@ -209,7 +209,7 @@ class CheckoutController extends Controller
                             ]);
                         }
 
-                        if (! in_array($lockedFlavor->category->value, $allowedCategories, true)) {
+                        if (! in_array($lockedFlavor->category, $allowedCategories, true)) {
                             throw ValidationException::withMessages([
                                 'stock' => "{$lockedFlavor->name} is not allowed in \"{$product->name}\".",
                             ]);

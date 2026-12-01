@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ProductCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CashierProductUpdateRequest;
 use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Product;
 use App\Services\AdminAuditLogger;
+use App\Support\ProductCategories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -22,10 +22,18 @@ class ProductController extends Controller
     {
         Gate::authorize('viewAny', Product::class);
 
+        $categories = ProductCategories::available();
+        $rawCategory = $request->query('category');
+        $selectedCategory = is_string($rawCategory)
+            && ProductCategories::isValidSlug($rawCategory)
+            && in_array($rawCategory, $categories, true)
+            ? $rawCategory
+            : null;
+
         $query = Product::query()->with(['items']);
 
-        if ($category = $request->query('category')) {
-            $query->where('category', $category);
+        if ($selectedCategory !== null) {
+            $query->where('category', $selectedCategory);
         }
 
         if ($status = $request->query('status')) {
@@ -48,8 +56,8 @@ class ProductController extends Controller
 
         return view('admin.products.index', [
             'products' => $products,
-            'categories' => ProductCategory::cases(),
-            'currentCategory' => $request->query('category'),
+            'categories' => $categories,
+            'currentCategory' => $selectedCategory,
             'currentStatus' => $request->query('status'),
             'search' => $request->query('search'),
         ]);
@@ -60,13 +68,13 @@ class ProductController extends Controller
         Gate::authorize('create', Product::class);
 
         $nonBoxProducts = Product::query()
-            ->where('category', '!=', ProductCategory::Boxes->value)
+            ->where('category', '!=', ProductCategories::BOXES)
             ->where('is_active', true)
             ->orderBy('name')
             ->get();
 
         return view('admin.products.create', [
-            'categories' => ProductCategory::cases(),
+            'categories' => ProductCategories::availableNonBox(),
             'nonBoxProducts' => $nonBoxProducts,
         ]);
     }
@@ -75,7 +83,7 @@ class ProductController extends Controller
     {
         Gate::authorize('create', Product::class);
 
-        $data = $request->safe()->except(['image_file', 'box_items', 'box_type']);
+        $data = $request->safe()->except(['image_file', 'box_items', 'box_type', 'product_type']);
 
         // Handle Image upload
         if ($request->hasFile('image_file')) {
@@ -105,7 +113,7 @@ class ProductController extends Controller
         $product->load(['items']);
 
         $nonBoxProducts = Product::query()
-            ->where('category', '!=', ProductCategory::Boxes->value)
+            ->where('category', '!=', ProductCategories::BOXES)
             ->where('id', '!=', $product->id)
             ->where('is_active', true)
             ->orderBy('name')
@@ -113,7 +121,7 @@ class ProductController extends Controller
 
         return view('admin.products.edit', [
             'product' => $product,
-            'categories' => ProductCategory::cases(),
+            'categories' => ProductCategories::availableNonBox(),
             'nonBoxProducts' => $nonBoxProducts,
         ]);
     }
@@ -122,7 +130,7 @@ class ProductController extends Controller
     {
         Gate::authorize('update', $product);
 
-        $data = $request->safe()->except(['image_file', 'box_items', 'box_type']);
+        $data = $request->safe()->except(['image_file', 'box_items', 'box_type', 'product_type']);
 
         // Handle Image upload
         if ($request->hasFile('image_file')) {

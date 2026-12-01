@@ -2,13 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Enums\ProductCategory;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Product>
+ * @extends Factory<Product>
  */
 class ProductFactory extends Factory
 {
@@ -23,7 +22,7 @@ class ProductFactory extends Factory
             'slug' => Str::slug($name),
             'description' => fake()->sentence(),
             'image' => 'images/products/traditional-glazed.svg',
-            'category' => ProductCategory::Classic,
+            'category' => 'classic',
             'price' => fake()->randomFloat(2, 2, 20),
             'stock' => fake()->numberBetween(10, 50),
             'is_active' => true,

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\ProductCategory;
 use App\Models\Product;
+use App\Support\ProductCategories;
 use Illuminate\Foundation\Http\FormRequest;
 
 class HeroSlotRequest extends FormRequest
@@ -87,7 +87,7 @@ class HeroSlotRequest extends FormRequest
                     $chosenProductIds[] = $productId;
 
                     $product = Product::find($productId);
-                    if ($product && (! $product->is_active || $product->category === ProductCategory::Boxes)) {
+                    if ($product && (! $product->is_active || $product->category === ProductCategories::BOXES)) {
                         $validator->errors()->add("slots.{$slotKey}.product_id", 'The selected product must be active and not a box.');
                     }
                 }

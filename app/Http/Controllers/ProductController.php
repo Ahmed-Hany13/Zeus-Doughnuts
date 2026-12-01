@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ProductCategory;
 use App\Models\HeroSlot;
 use App\Models\Product;
 use App\Models\Review;
 use App\Support\CustomBoxReturnUrl;
+use App\Support\ProductCategories;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,10 +17,16 @@ class ProductController extends Controller
      */
     public function index(Request $request)
     {
-        $selectedCategory = $request->query('category');
+        $categories = ProductCategories::availableForMenu();
+        $rawCategory = $request->query('category');
+        $selectedCategory = is_string($rawCategory) ? $rawCategory : null;
         $search = $request->query('search');
 
-        if ($selectedCategory && ! in_array($selectedCategory, array_column(ProductCategory::cases(), 'value'), true)) {
+        if (
+            $selectedCategory === null
+            || ! ProductCategories::isValidSlug($selectedCategory)
+            || ! in_array($selectedCategory, $categories, true)
+        ) {
             $selectedCategory = null;
         }
 
@@ -74,7 +80,7 @@ class ProductController extends Controller
 
         $heroFallbackPool = Product::query()
             ->active()
-            ->where('category', '!=', ProductCategory::Boxes->value)
+            ->where('category', '!=', ProductCategories::BOXES)
             ->where('is_featured', true)
             ->with(['items'])
             ->get();
@@ -82,7 +88,7 @@ class ProductController extends Controller
         if ($heroFallbackPool->count() < 3) {
             $moreActiveProducts = Product::query()
                 ->active()
-                ->where('category', '!=', ProductCategory::Boxes->value)
+                ->where('category', '!=', ProductCategories::BOXES)
                 ->with(['items'])
                 ->get();
             $heroFallbackPool = $heroFallbackPool->concat($moreActiveProducts)->unique('id');
@@ -95,7 +101,7 @@ class ProductController extends Controller
             ->join('products', 'order_details.product_id', '=', 'products.id')
             ->where('orders.status', '!=', 'cancelled')
             ->where('products.is_active', true)
-            ->where('products.category', '!=', ProductCategory::Boxes->value)
+            ->where('products.category', '!=', ProductCategories::BOXES)
             ->groupBy('order_details.product_id')
             ->selectRaw('order_details.product_id, SUM(order_details.quantity) as total_quantity')
             ->orderByDesc('total_quantity')
@@ -152,7 +158,7 @@ class ProductController extends Controller
         // Pre-built Boxes
         $boxes = Product::query()
             ->active()
-            ->inCategory(ProductCategory::Boxes)
+            ->inCategory(ProductCategories::BOXES)
             ->excludingCustomBoxes()
             ->with(['items'])
             ->get();
@@ -179,12 +185,7 @@ class ProductController extends Controller
             'boxes' => $boxes,
             'customBoxes' => $customBoxes,
             'testimonials' => $testimonials,
-            'categories' => [
-                ProductCategory::Classic,
-                ProductCategory::Filled,
-                ProductCategory::Cookies,
-                ProductCategory::Boxes,
-            ],
+            'categories' => $categories,
             'currentCategory' => $selectedCategory,
             'search' => $search,
         ]);
