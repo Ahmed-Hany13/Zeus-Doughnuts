@@ -15,7 +15,7 @@ class VerifyCashiersCommand extends Command
     {
         $updated = User::query()
             ->where('role', 'cashier')
-            ->whereNull('email_verified_at')
+            ->where('email_verified_at', '=', null)
             ->update(['email_verified_at' => now()]);
 
         $this->info("Verified {$updated} cashier account(s).");

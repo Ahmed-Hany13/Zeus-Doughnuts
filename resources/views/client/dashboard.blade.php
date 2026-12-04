@@ -34,7 +34,7 @@
             </div>
 
             <div class="bg-white p-6 rounded-3xl border border-amber-100 shadow-sm flex items-center gap-4">
-                <div class="w-14 h-14 rounded-2xl bg-zeus-pink-light text-zeus-pink flex items-center justify-center text-2xl font-black shrink-0">
+                <div class="w-14 h-14 rounded-2xl bg-amber-50 text-zeus-orange flex items-center justify-center text-2xl font-black shrink-0">
                     ✅
                 </div>
                 <div>

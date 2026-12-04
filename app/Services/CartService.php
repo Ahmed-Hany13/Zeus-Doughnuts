@@ -21,7 +21,6 @@ class CartService
             $user = Auth::user();
             $cart = Cart::firstOrCreate(['user_id' => $user->id]);
 
-            // Merge guest cart if session token still exists
             $guestToken = session('cart_token');
             if ($guestToken) {
                 $guestCart = Cart::where('session_token', $guestToken)->with('items.selections')->first();
@@ -34,7 +33,7 @@ class CartService
             return $cart->load(['items.product.items', 'items.selections.product']);
         }
 
-        // Guest user
+
         $token = session('cart_token');
         if (! $token) {
             $token = Str::random(40);
@@ -46,9 +45,6 @@ class CartService
         return $cart->load(['items.product.items', 'items.selections.product']);
     }
 
-    /**
-     * Merge a guest cart into an authenticated user's cart, preserving custom box selections.
-     */
     public function mergeGuestCart(Cart $guestCart, Cart $userCart): void
     {
         $guestCart->loadMissing('items.selections');
@@ -110,9 +106,6 @@ class CartService
         ];
     }
 
-    /**
-     * Add product to cart with inventory check.
-     */
     public function addItem(Product $product, int $quantity = 1, array $selections = []): array
     {
         if ($quantity <= 0) {

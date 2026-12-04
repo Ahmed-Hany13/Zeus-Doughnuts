@@ -7,7 +7,7 @@
 @layer base {
     html,
     body {
-        background-color: #FDFBF7;
+        background-color: #F3E8D6;
     }
 
     body {
@@ -58,7 +58,7 @@
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: #FAF5DC;
+    background: #EDE0C8;
 }
 ::-webkit-scrollbar-thumb {
     background: #E18441;

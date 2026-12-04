@@ -107,7 +107,7 @@
 
 
         <!-- MAIN HEADER / NAVBAR -->
-        <header class="bg-white/95 backdrop-blur-md sticky top-0 z-40 border-b border-amber-100/60">
+        <header class="bg-zeus-cream-light/95 backdrop-blur-md sticky top-0 z-40 border-b border-amber-200/70">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 md:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
 
                 <!-- Left: Brand Logo -->
@@ -243,7 +243,7 @@
 
         <!-- Mobile Navigation Menu Dropdown -->
         <div x-cloak x-show="mobileMenu"
-            class="lg:hidden bg-white border-b border-amber-100">
+            class="lg:hidden bg-zeus-cream-light border-b border-amber-200/70">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3 font-bold text-sm">
                 <form action="{{ route('menu') }}" method="GET" data-storefront-search-form class="flex items-center relative mb-3">
                     <input type="text" name="search" value="{{ request('search') }}"
@@ -1065,7 +1065,7 @@
         x-transition:leave="transition ease-in duration-200"
         x-transition:leave-start="translate-y-0 opacity-100"
         x-transition:leave-end="translate-y-full opacity-0"
-        class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-amber-200/80 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_20px_rgba(42,23,15,0.12)]">
+        class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-zeus-cream-light/95 backdrop-blur-md border-t border-amber-200/80 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_20px_rgba(42,23,15,0.12)]">
         <div class="flex items-center justify-between gap-3 max-w-md mx-auto">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="relative w-10 h-10 rounded-full bg-zeus-pink-light flex items-center justify-center shrink-0 text-zeus-pink">

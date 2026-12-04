@@ -13,18 +13,18 @@
                     <!-- Brand Pill -->
                     <div
                         class="inline-flex items-center gap-2 bg-zeus-pink-light border border-zeus-pink/30 px-3.5 py-1.5 rounded-full text-xs font-black text-zeus-pink tracking-wide">
-                        <span>FRESH FROM THE OVEN</span>
+                        <span>MADE WITH LOVE</span>
                     </div>
 
                     <!-- Big Headline (Inspired by reference screenshot) -->
                     <div class="space-y-1">
                         <h1
                             class="text-4xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-zeus-orange uppercase leading-none">
-                            TRY OUR BEST
+                            SO GOOD EVEN
                         </h1>
                         <h1
                             class="text-4xl sm:text-5xl md:text-6xl font-black font-display tracking-tight text-zeus-pink uppercase leading-none">
-                            DOUGHNUTS IN TOWN
+                            ZEUS COULD CRAVE ONE
                         </h1>
                     </div>
 
@@ -406,12 +406,12 @@
     </section> --}}
 
     <!-- CUSTOMER REVIEWS & TESTIMONIALS -->
-    <section id="reviews" class="px-4 sm:px-8 lg:px-14 py-16 bg-white border-t border-amber-200/60">
+    <section id="reviews" class="px-4 sm:px-8 lg:px-14 py-16 bg-zeus-cream/60 border-t border-amber-200/60">
         <div class="max-w-7xl mx-auto space-y-10">
             <div class="text-center max-w-xl mx-auto space-y-2">
                 <span class="text-xs font-black uppercase tracking-wider text-zeus-pink">COMMUNITY LOVE</span>
                 <h2 class="text-3xl sm:text-4xl font-display font-black text-zeus-chocolate uppercase">
-                    Loved Across Mount Olympus
+                    LEGENDARY FLAVORS, REAL LOVE
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 font-medium">Real reviews from our doughnut fans and daily
                     regulars.</p>
@@ -419,7 +419,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 @forelse($testimonials as $review)
-                    <div class="bg-zeus-cream-surface p-6 rounded-3xl border border-amber-200/60 shadow-sm space-y-4">
+                    <div class="bg-zeus-cream-light p-6 rounded-3xl border border-amber-200/60 shadow-sm space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="flex text-zeus-yellow text-sm">
                                 @for ($i = 0; $i < $review->rating; $i++)
