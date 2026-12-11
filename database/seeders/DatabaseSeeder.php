@@ -47,8 +47,5 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ]
         );
-
-        // Seed products, boxes, box_items, coupons, reviews
-        $this->call(ProductSeeder::class);
     }
 }
