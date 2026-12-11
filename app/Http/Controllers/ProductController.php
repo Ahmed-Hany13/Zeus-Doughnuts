@@ -57,42 +57,48 @@ class ProductController extends Controller
             ]);
         }
 
-        // Featured products for the hero carousel/showcase
-        $featuredProducts = Product::query()
-            ->active()
-            ->excludingCustomBoxes()
-            ->where('is_featured', true)
-            ->with(['items'])
-            ->take(6)
-            ->get();
+        $hasFullMenuLoaded = ! $selectedCategory && ! $search;
 
-        // Fallback if not enough featured
-        if ($featuredProducts->count() < 3) {
+        // Featured products for the hero carousel/showcase
+        if ($hasFullMenuLoaded) {
+            $featuredProducts = $products->where('is_featured', true)->take(6)->values();
+            if ($featuredProducts->count() < 3) {
+                $featuredProducts = $products->take(4)->values();
+            }
+        } else {
             $featuredProducts = Product::query()
                 ->active()
                 ->excludingCustomBoxes()
+                ->where('is_featured', true)
                 ->with(['items'])
-                ->take(4)
+                ->take(6)
                 ->get();
+
+            // Fallback if not enough featured
+            if ($featuredProducts->count() < 3) {
+                $featuredProducts = Product::query()
+                    ->active()
+                    ->excludingCustomBoxes()
+                    ->with(['items'])
+                    ->take(4)
+                    ->get();
+            }
         }
 
         // Resolve Hero Showcase Slots
         $heroSlotsData = HeroSlot::with('product')->get()->keyBy('slot');
 
-        $heroFallbackPool = Product::query()
-            ->active()
-            ->where('category', '!=', ProductCategories::BOXES)
-            ->where('is_featured', true)
-            ->with(['items'])
-            ->get();
-
-        if ($heroFallbackPool->count() < 3) {
-            $moreActiveProducts = Product::query()
+        $nonBoxActiveProducts = $hasFullMenuLoaded
+            ? $products->where('category', '!=', ProductCategories::BOXES)->values()
+            : Product::query()
                 ->active()
                 ->where('category', '!=', ProductCategories::BOXES)
                 ->with(['items'])
                 ->get();
-            $heroFallbackPool = $heroFallbackPool->concat($moreActiveProducts)->unique('id');
+
+        $heroFallbackPool = $nonBoxActiveProducts->where('is_featured', true)->values();
+        if ($heroFallbackPool->count() < 3) {
+            $heroFallbackPool = $heroFallbackPool->concat($nonBoxActiveProducts)->unique('id');
         }
 
         // Top selling product for auto mode (active, non-box, highest quantity in order_details excluding cancelled orders)
@@ -111,10 +117,7 @@ class ProductController extends Controller
         });
 
         if ($topSellingProductId > 0) {
-            $candidate = Product::find($topSellingProductId);
-            if ($candidate && $candidate->is_active && $candidate->category !== ProductCategories::BOXES) {
-                $autoBestSeller = $candidate;
-            }
+            $autoBestSeller = $nonBoxActiveProducts->firstWhere('id', $topSellingProductId);
         }
         if (! $autoBestSeller) {
             $autoBestSeller = $heroFallbackPool->firstWhere('is_featured', true) ?? $heroFallbackPool->first();
@@ -162,12 +165,14 @@ class ProductController extends Controller
         }
 
         // Pre-built Boxes
-        $boxes = Product::query()
-            ->active()
-            ->inCategory(ProductCategories::BOXES)
-            ->excludingCustomBoxes()
-            ->with(['items'])
-            ->get();
+        $boxes = $hasFullMenuLoaded
+            ? $products->where('category', ProductCategories::BOXES)->values()
+            : Product::query()
+                ->active()
+                ->inCategory(ProductCategories::BOXES)
+                ->excludingCustomBoxes()
+                ->with(['items'])
+                ->get();
 
         $customBoxes = Product::query()
             ->active()
