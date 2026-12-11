@@ -31,7 +31,7 @@ class OrderController extends Controller
     {
         Gate::authorize('viewAny', Order::class);
 
-        $query = Order::query()->with(['user', 'coupon', 'details.product']);
+        $query = Order::query()->with('details:id,order_id,quantity');
 
         // Filters
         if ($status = $request->query('status')) {
