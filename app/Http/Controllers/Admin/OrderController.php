@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Services\AdminAuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -68,7 +69,11 @@ class OrderController extends Controller
                     'orders' => $orders,
                 ])->render(),
                 'total' => $orders->total(),
-                'pending_count' => Order::where('status', 'pending')->count(),
+                'pending_count' => Cache::remember(
+                    'admin.pending_orders_count',
+                    30,
+                    fn () => Order::where('status', 'pending')->count()
+                ),
                 'updated_at' => now()->format('H:i'),
             ]);
         }

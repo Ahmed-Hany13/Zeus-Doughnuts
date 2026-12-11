@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Product;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class ProductCategories
@@ -124,16 +125,18 @@ class ProductCategories
      */
     public static function availableForMenu(): array
     {
-        $categories = Product::query()
-            ->active()
-            ->excludingCustomBoxes()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->pluck('category')
-            ->all();
+        return Cache::remember('storefront.menu_categories', 300, function (): array {
+            $categories = Product::query()
+                ->active()
+                ->excludingCustomBoxes()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->pluck('category')
+                ->all();
 
-        return self::sort($categories);
+            return self::sort($categories);
+        });
     }
 
     /**

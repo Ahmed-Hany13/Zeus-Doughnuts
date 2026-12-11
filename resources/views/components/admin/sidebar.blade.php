@@ -51,7 +51,11 @@
                 <span>Orders</span>
             </div>
             @php
-                $pendingOrdersCount = \App\Models\Order::where('status', 'pending')->count();
+                $pendingOrdersCount = \Illuminate\Support\Facades\Cache::remember(
+                    'admin.pending_orders_count',
+                    30,
+                    fn () => \App\Models\Order::where('status', 'pending')->count()
+                );
             @endphp
             <span
                 id="pending-orders-count"

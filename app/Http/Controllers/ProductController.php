@@ -8,6 +8,7 @@ use App\Models\Review;
 use App\Support\CustomBoxReturnUrl;
 use App\Support\ProductCategories;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProductController extends Controller
@@ -96,19 +97,24 @@ class ProductController extends Controller
 
         // Top selling product for auto mode (active, non-box, highest quantity in order_details excluding cancelled orders)
         $autoBestSeller = null;
-        $topSellingProductId = DB::table('order_details')
-            ->join('orders', 'order_details.order_id', '=', 'orders.id')
-            ->join('products', 'order_details.product_id', '=', 'products.id')
-            ->where('orders.status', '!=', 'cancelled')
-            ->where('products.is_active', true)
-            ->where('products.category', '!=', ProductCategories::BOXES)
-            ->groupBy('order_details.product_id')
-            ->selectRaw('order_details.product_id, SUM(order_details.quantity) as total_quantity')
-            ->orderByDesc('total_quantity')
-            ->value('order_details.product_id');
+        $topSellingProductId = Cache::remember('storefront.top_selling_product_id', 600, function () {
+            return (int) (DB::table('order_details')
+                ->join('orders', 'order_details.order_id', '=', 'orders.id')
+                ->join('products', 'order_details.product_id', '=', 'products.id')
+                ->where('orders.status', '!=', 'cancelled')
+                ->where('products.is_active', true)
+                ->where('products.category', '!=', ProductCategories::BOXES)
+                ->groupBy('order_details.product_id')
+                ->selectRaw('order_details.product_id, SUM(order_details.quantity) as total_quantity')
+                ->orderByDesc('total_quantity')
+                ->value('order_details.product_id') ?? 0);
+        });
 
-        if ($topSellingProductId) {
-            $autoBestSeller = Product::find($topSellingProductId);
+        if ($topSellingProductId > 0) {
+            $candidate = Product::find($topSellingProductId);
+            if ($candidate && $candidate->is_active && $candidate->category !== ProductCategories::BOXES) {
+                $autoBestSeller = $candidate;
+            }
         }
         if (! $autoBestSeller) {
             $autoBestSeller = $heroFallbackPool->firstWhere('is_featured', true) ?? $heroFallbackPool->first();
