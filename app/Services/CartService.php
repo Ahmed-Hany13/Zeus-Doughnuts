@@ -7,6 +7,7 @@ use App\Models\CartItem;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Support\ProductCategories;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -43,6 +44,34 @@ class CartService
         $cart = Cart::firstOrCreate(['session_token' => $token]);
 
         return $cart->load(['items.product.items', 'items.selections.product']);
+    }
+
+    /**
+     * Read-only cart lookup for display purposes.
+     * For guests without a cart_token or persisted cart, returns an unsaved empty Cart
+     * without inserting a DB row or setting a session token.
+     */
+    public function peekCart(): Cart
+    {
+        if (Auth::check()) {
+            return $this->getCart();
+        }
+
+        $token = session('cart_token');
+        if ($token) {
+            $cart = Cart::where('session_token', $token)
+                ->with(['items.product.items', 'items.selections.product'])
+                ->first();
+
+            if ($cart) {
+                return $cart;
+            }
+        }
+
+        $emptyCart = new Cart;
+        $emptyCart->setRelation('items', new Collection);
+
+        return $emptyCart;
     }
 
     public function mergeGuestCart(Cart $guestCart, Cart $userCart): void

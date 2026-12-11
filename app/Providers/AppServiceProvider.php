@@ -72,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.storefront', 'welcome', 'cart.index', 'checkout.index', 'products.show'], function ($view) {
             /** @var CartService $cartService */
             $cartService = app(CartService::class);
-            $cart = $cartService->getCart();
+            $cart = $cartService->peekCart();
             $totals = $cartService->getTotals($cart);
 
             $view->with([
