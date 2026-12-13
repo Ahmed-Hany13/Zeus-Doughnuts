@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAddressRequest;
 use App\Models\Address;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -12,17 +12,9 @@ class AddressController extends Controller
     /**
      * Store new customer address.
      */
-    public function store(Request $request)
+    public function store(StoreAddressRequest $request)
     {
-        $validated = $request->validate([
-            'label' => ['nullable', 'string', 'max:50'],
-            'recipient_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
-            'city' => ['required', 'string', 'max:100'],
-            'address_line' => ['required', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:500'],
-            'is_default' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $user = Auth::user();
         $isFirst = $user->addresses()->count() === 0;
